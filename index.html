@@ -1200,7 +1200,7 @@ function relatedNotices(name, addr, area) {
   return S.notices.items.filter((n) => n.area === area.name
     && ((nk.length >= 4 && nameKey(n.title).includes(nk)) || (n.addr && ak.includes(n.addr.replace(/\s/g, "")))));
 }
-function showNotice(force) {
+function showNotice() {
   if (!S.meta) return;
   const chips = [], ns = noticesSince(14), open = (S.notices ? S.notices.items : []).filter(openNow);
   if (ns.length || open.length) {
@@ -1213,8 +1213,7 @@ function showNotice(force) {
     chips.push(`<button class="nchip" type="button" data-open="ended"><svg aria-hidden="true"><use href="#starIcon" style="fill:var(--e1)"/></svg><b>새 폐업·취소</b><span class="em">${fmt(c[0] + c[1])}곳</span><span>인허가 ${mmdd(isoDay(new Date(y, m - 1, d - 7)))}~${mmdd(S.meta.localdata)}</span></button>`);
   }
   if (!chips.length) return;
-  const key = `${S.meta.localdata}|${S.notices ? S.notices.fetched : ""}`;
-  if (!force) try { if (localStorage.getItem("noticeSeen") === key) return; } catch { /* 저장소를 못 쓰면 늘 보임 */ }
+  // 닫아도 기억하지 않음: 사이트에 다시 들어오면 늘 다시 보임
   const show = (on) => {
     $("notice").hidden = !on;
     document.querySelector(".mapwrap").classList.toggle("has-notice", on);
@@ -1233,10 +1232,7 @@ function showNotice(force) {
     else openLists().then(() => nq.focus());
   };
   nq.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); if (!$("listRows")) openLists(); nq.blur(); } };
-  $("noticeClose").onclick = () => {
-    show(false);
-    try { localStorage.setItem("noticeSeen", key); } catch { /* 이번만 닫힘 */ }
-  };
+  $("noticeClose").onclick = () => show(false);
 }
 
 /* 목록(공고 · 최근 1년 폐업·취소) — 누르면 그 자리로 이동 */
@@ -1548,7 +1544,7 @@ function initMap() {
   $("results").addEventListener("mousedown", (ev) => { const li = ev.target.closest("li[data-j]"); if (li) { ev.preventDefault(); choose(results[+li.dataset.j]); } });
   q.addEventListener("blur", () => setTimeout(() => { $("results").hidden = true; q.setAttribute("aria-expanded", "false"); }, 150));
   $("meBtn").addEventListener("click", locateMe);
-  $("noticeBtn").addEventListener("click", () => { if (S.meta) { showNotice(true); openLists(); } });   // 닫은 공지도 다시 연다
+  $("noticeBtn").addEventListener("click", () => { if (S.meta) { showNotice(); openLists(); } });   // 닫은 공지도 다시 연다
   $("tgRoads").addEventListener("change", (e) => { S.show.roads = e.target.checked; scheduleRedraw(); });
   $("tgShops").addEventListener("change", (e) => { S.show.shops = e.target.checked; scheduleRedraw(); });
   for (const cb of document.querySelectorAll("[data-kind]"))

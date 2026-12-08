@@ -96,6 +96,16 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #f1c4
   background:rgb(255 255 255 / .75);color:var(--nt-ink);font-size:12.5px;white-space:nowrap}
 .nchip b{font-weight:800}.nchip .em{color:var(--nt-accent);font-weight:800}
 .nchip .t{overflow:hidden;text-overflow:ellipsis;max-width:min(46vw,360px)}
+/* 공고 칩은 꼬리(최근 공고 주소)부터 줄어들어, 옆의 '새 폐업·취소' 칩이 띠 밖으로 밀려나지 않게 */
+.nchip{overflow:hidden}
+.nchip[data-open="notices"]{flex-shrink:1;min-width:0}
+@media (max-width:900px){.nchip .nsub,.nchip .t{display:none}}
+@media (max-width:520px){
+  #notice .ntag{display:none}
+  #notice .nsearch input{width:96px}
+  .nchip{gap:4px;padding:0 9px}
+  .nchip .nlong{display:none}
+}
 .nchip svg{width:14px;height:15px;flex-shrink:0}
 #noticeClose{flex-shrink:0;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--nt-ink);font-size:15px}
 .mapwrap.has-notice #map{top:46px}   /* 공지 띠가 지도 조작 단추를 가리지 않게 지도를 그만큼 내림 */
@@ -1205,12 +1215,12 @@ function showNotice() {
   const chips = [], ns = noticesSince(14), open = (S.notices ? S.notices.items : []).filter(openNow);
   if (ns.length || open.length) {
     const top = open[0] || ns[0];
-    chips.push(`<button class="nchip" type="button" data-open="notices"><b>지정 신청 공고</b>${open.length ? `<span>지금 신청 가능</span><span class="em">${fmt(open.length)}곳</span>` : ""}<span>최근 2주 ${fmt(ns.length)}건</span><span class="t">· ${esc(top.area)} ${esc(top.addr || top.title)} (${mmdd(top.date)})</span></button>`);
+    chips.push(`<button class="nchip" type="button" data-open="notices"><b><span class="nlong">지정 신청 </span>공고</b>${open.length ? `<span class="nsub">지금 신청 가능</span><span class="em">${fmt(open.length)}곳</span>` : ""}<span${open.length ? ' class="nsub"' : ""}>최근 2주 ${fmt(ns.length)}건</span><span class="t">· ${esc(top.area)} ${esc(top.addr || top.title)} (${mmdd(top.date)})</span></button>`);
   }
   const c = S.meta.endedByPeriod && S.meta.endedByPeriod["7d"];
   if (c && c[0] + c[1]) {
     const [y, m, d] = S.meta.localdata.split("-").map(Number);
-    chips.push(`<button class="nchip" type="button" data-open="ended"><svg aria-hidden="true"><use href="#starIcon" style="fill:var(--e1)"/></svg><b>새 폐업·취소</b><span class="em">${fmt(c[0] + c[1])}곳</span><span>인허가 ${mmdd(isoDay(new Date(y, m - 1, d - 7)))}~${mmdd(S.meta.localdata)}</span></button>`);
+    chips.push(`<button class="nchip" type="button" data-open="ended"><svg aria-hidden="true"><use href="#starIcon" style="fill:var(--e1)"/></svg><b><span class="nlong">새 </span>폐업·취소</b><span class="em">${fmt(c[0] + c[1])}곳</span><span class="nsub">인허가 ${mmdd(isoDay(new Date(y, m - 1, d - 7)))}~${mmdd(S.meta.localdata)}</span></button>`);
   }
   if (!chips.length) return;
   // 닫아도 기억하지 않음: 사이트에 다시 들어오면 늘 다시 보임
